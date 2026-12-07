@@ -6,3 +6,6 @@ export WATCOM="$HOME/watcom"
 export PATH="$WATCOM/binl64:$WATCOM/binl:$PATH"
 export EDPATH="$WATCOM/eddat"
 export INCLUDE="$WATCOM/h"
+![imagen](imagen.png)
+
+
