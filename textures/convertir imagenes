@@ -1,0 +1,32 @@
+convert grass.png \
+-resize 64x64! \
+-colors 256 \
+-depth 8 \
+-compress RLE \
+PCX:grass.pcx
+
+convert glass.png -resize 8x8! -type Palette -colors 256 -depth 8 PCX:glass.pcx
+
+identify -verbose glass.pcx | grep -E "Geometry|Depth|Type|Colors"
+convert glass.pcx -format %c histogram:info:-
+
+
+for f in *.png; do
+    convert "$f" -resize 8x8! -colors 256 -depth 8 -compress RLE "PCX:${f%.png}.pcx"
+done
+
+convert -size 8x8 xc:black \
+-fill '#010101' -draw "point 0,0" \
+-type Palette -depth 8 \
+-colors 256 -dither None \
+PCX:glass.pcx
+
+
+
+convert -size 8x8 xc:'#66CCFF' \
+-fill '#55BBEE' -draw "point 0,0 point 3,1 point 6,2 point 2,4 point 7,5" \
+-fill '#99DDFF' -draw "point 1,0 point 5,1 point 3,3 point 6,4 point 0,6 point 4,7" \
+-fill '#BBDDFF' -draw "point 2,0 point 4,2 point 7,3 point 1,5 point 5,6" \
+-fill '#3388CC' -draw "point 7,0 point 0,3 point 4,5 point 2,7" \
+-fill '#2277AA' -draw "point 6,7 point 3,6" \
+-colors 256 -depth 8 -type Palette PCX:glass.pcx

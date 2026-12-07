@@ -1,0 +1,21 @@
+wcl386 -cc++ -bt=dos -l=dos4g \
+-fe=MOTOR3D.EXE \
+src/main.cpp \
+src/engine/Renderer.cpp \
+src/engine/Vector.cpp \
+src/engine/Matrix.cpp \
+src/engine/Camera.cpp \
+src/engine/Rasterizer.cpp \
+src/engine/Cube.cpp \
+src/engine/Model.cpp \
+src/engine/OBJLoader.cpp \
+src/engine/ModelRenderer.cpp \
+src/engine/Block.cpp \
+src/engine/BlockWorld.cpp \
+src/graphics/ZBuffer.cpp \
+src/graphics/Texture.cpp \
+src/graphics/TextureManager.cpp \
+src/platform/VideoDOS.cpp \
+src/platform/MouseDOS.cpp \
+src/engine/Collision.cpp \
+src/engine/WorldFile.cpp

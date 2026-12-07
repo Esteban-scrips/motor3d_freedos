@@ -1,0 +1,4 @@
+export WATCOM=/usr/bin/watcom
+export PATH=$WATCOM/binl64:$PATH
+export EDPATH=$WATCOM/eddat
+export INCLUDE=$WATCOM/h
