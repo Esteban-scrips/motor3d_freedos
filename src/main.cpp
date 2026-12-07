@@ -2144,21 +2144,17 @@ if (kbhit())
 		sceneTime = (unsigned long)(
     		(sceneEnd - sceneStart) * 1000 / CLOCKS_PER_SEC
 		);
-		// Indicador de posicion para colocar un bloque
-		if (rayHit.hit)
+		// Contorno del bloque apuntado
+		if (rayHit.hit &&
+		    world.IsInside(rayHit.x, rayHit.y, rayHit.z))
 		{
-    		int px = rayHit.previousX;
-    		int py = rayHit.previousY;
-    		int pz = rayHit.previousZ;
-
-    		if (world.IsInside(px, py, pz) &&
-    		    world.GetBlock(px, py, pz) == Block::EMPTY &&
-    		    !BlockIntersectsPlayer(
-    		        px, py, pz,
-    		        cameraX, cameraY, cameraZ))
-    		{
-    		    DrawSelectionBox(renderer, camera, px, py, pz);
-    		}
+		    DrawSelectionBox(
+		        renderer,
+		        camera,
+		        rayHit.x,
+		        rayHit.y,
+		        rayHit.z
+		    );
 		}
         // ----------------------------------------------------
         // Medir FPS
