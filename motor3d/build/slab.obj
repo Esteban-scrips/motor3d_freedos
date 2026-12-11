@@ -1,0 +1,44 @@
+
+# MOTOR3D - Slab de medio bloque
+# Dimensiones: 1 x 0.5 x 1
+
+# Vertices
+v 0.0 0.0 0.0
+v 1.0 0.0 0.0
+v 1.0 0.5 0.0
+v 0.0 0.5 0.0
+v 0.0 0.0 1.0
+v 1.0 0.0 1.0
+v 1.0 0.5 1.0
+v 0.0 0.5 1.0
+
+# UV laterales: media altura de la textura
+vt 0.0 0.0
+vt 1.0 0.0
+vt 1.0 1.0
+vt 0.0 1.0
+
+# UV completas para caras superior e inferior
+vt 0.0 0.0
+vt 1.0 0.0
+vt 1.0 1.0
+vt 0.0 1.0
+
+# Cara frontal (Z-)
+f 1/1 4/4 3/3 2/2
+
+# Cara trasera (Z+)
+f 5/1 6/2 7/3 8/4
+
+# Cara izquierda (X-)
+f 1/1 5/2 8/3 4/4
+
+# Cara derecha (X+)
+f 2/1 3/4 7/3 6/2
+
+# Cara superior (Y+)
+f 4/5 8/6 7/7 3/8
+
+# Cara inferior (Y-)
+f 1/5 2/6 6/7 5/8
+
