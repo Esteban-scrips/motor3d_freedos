@@ -3,57 +3,7 @@
 
 #include <string.h>
 
-// ------------------------------------------------------------
-// Archivos de texturas
-// El orden determina el ID de cada textura
-// ------------------------------------------------------------
 
-static const char *textureFiles[] =
-{
-    "grass.pcx",    // 0
-    "glass.pcx",    // 1
-    "hoja.pcx",     // 2
-    "regrbl.pcx",   // 3
-    "stonek.pcx",   // 4
-    "stone.pcx",    // 5
-    "wood.pcx",     // 6
-
-    "arir.pcx",     // 7
-    "bb1.pcx",      // 8
-    "bb2.pcx",      // 9
-    "bb.pcx",       // 10
-    "bcian.pcx",    // 11
-    "bg1.pcx",      // 12
-    "bg2.pcx",      // 13
-    "bgl.pcx",      // 14
-    "bgo.pcx",      // 15
-    "bmage.pcx",    // 16
-    "boran.pcx",    // 17
-    "bpink.pcx",    // 18
-    "bpurp.pcx",    // 19
-    "bred.pcx",     // 20
-    "bro.pcx",      // 21
-    "bw.pcx",       // 22
-    "byell.pcx",    // 23
-    "brick.pcx",    // 24
-    "dirg.pcx",     // 25
-    "dir.pcx",      // 26
-    "hojabr.pcx",   // 27
-    "hojar.pcx",    // 28
-    "hojay.pcx",    // 29
-    "solu.pcx",     // 30
-    "stoneb.pcx",   // 31
-    "stonel.pcx",   // 32
-    "tablab.pcx",   // 33
-    "tabla.pcx",    // 34
-    "tablaw.pcx",   // 35
-    "woodb.pcx",    // 36
-    "woodw.pcx",    // 37
-    "wime.pcx"      // 38
-};
-
-#define TEXTURE_FILE_COUNT \
-    (sizeof(textureFiles) / sizeof(textureFiles[0]))
 
 TextureManager::TextureManager()
 {

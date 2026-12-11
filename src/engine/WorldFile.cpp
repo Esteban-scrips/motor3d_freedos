@@ -1,7 +1,25 @@
 
 #include "WorldFile.h"
+#include "Block.h"
+
 #include <stdio.h>
 #include <string.h>
+
+static int IsValidBlockID(int blockID)
+{
+    int i;
+
+    if (blockID == Block::EMPTY)
+        return 1;
+
+    for (i = 0; i < Block::GetAvailableCount(); i++)
+    {
+        if (Block::GetAvailableID(i) == blockID)
+            return 1;
+    }
+
+    return 0;
+}
 
 int SaveWorld(
     const char *filename,
@@ -9,14 +27,17 @@ int SaveWorld(
     const BlockWorld &world,
     float spawnX,
     float spawnY,
-    float spawnZ
+    float spawnZ,
+    const int hotbar[9],
+	int creativeMode
 )
 {
     FILE *file;
     int x, y, z;
     int blockID;
-
-    if (!world.IsValid() || !filename || !worldName)
+    int i;
+	int orientation;
+    if (!world.IsValid() || !filename || !worldName || !hotbar)
         return 0;
 
     file = fopen(filename, "wt");
@@ -25,7 +46,6 @@ int SaveWorld(
         return 0;
 
     fprintf(file, "MOTOR3D_WORLD\n");
-    fprintf(file, "VERSION 1\n");
     fprintf(file, "NAME %s\n", worldName);
 
     fprintf(file, "SIZE %d %d %d\n",
@@ -36,7 +56,20 @@ int SaveWorld(
     fprintf(file, "SPAWN %.2f %.2f %.2f\n",
         spawnX, spawnY, spawnZ);
 
-    fprintf(file, "BLOCKS\n");
+    fprintf(file, "HOTBAR");
+
+    for (i = 0; i < 9; i++)
+    {
+        if (!IsValidBlockID(hotbar[i]))
+        {
+            fclose(file);
+            return 0;
+        }
+
+        fprintf(file, " %d", hotbar[i]);
+    }
+	fprintf(file, "\nFLY %d\n", creativeMode ? 1 : 0);
+    fprintf(file, "\nBLOCKS\n");
 
     for (y = 0; y < world.GetHeight(); y++)
     {
@@ -46,11 +79,13 @@ int SaveWorld(
             {
                 blockID = world.GetBlock(x, y, z);
 
-                if (blockID != Block::EMPTY)
-                {
-                    fprintf(file, "%d %d %d %d\n",
-                        x, y, z, blockID);
-                }
+				if (blockID != Block::EMPTY)
+				{
+				    orientation = world.GetOrientation(x, y, z);
+
+				    fprintf(file, "%d %d %d %d %d\n",
+				        x, y, z, blockID, orientation);
+				}
             }
         }
     }
@@ -61,7 +96,6 @@ int SaveWorld(
     return 1;
 }
 
-
 int LoadWorld(
     const char *filename,
     char *worldName,
@@ -69,19 +103,23 @@ int LoadWorld(
     BlockWorld &world,
     float &spawnX,
     float &spawnY,
-    float &spawnZ
+    float &spawnZ,
+    int hotbar[9],
+	int &creativeMode
 )
 {
     FILE *file;
     char token[32];
     char loadedName[64];
-
-    int version;
+	
     int width, height, depth;
-    int x, y, z, blockID;
+	int x, y, z, blockID;
+	int orientation;
+    int loadedHotbar[9];
+    int i;
     int result;
-
-    if (!filename || !worldName || nameSize <= 0)
+	int loadedCreativeMode;
+    if (!filename || !worldName || nameSize <= 0 || !hotbar)
         return 0;
 
     file = fopen(filename, "rt");
@@ -91,11 +129,6 @@ int LoadWorld(
 
     if (fscanf(file, "%31s", token) != 1 ||
         strcmp(token, "MOTOR3D_WORLD") != 0)
-        goto error;
-
-    if (fscanf(file, "%31s %d", token, &version) != 2 ||
-        strcmp(token, "VERSION") != 0 ||
-        version != 1)
         goto error;
 
     if (fscanf(file, "%31s %63s", token, loadedName) != 2 ||
@@ -118,31 +151,71 @@ int LoadWorld(
     if (fscanf(file, "%31s %f %f %f",
         token, &spawnX, &spawnY, &spawnZ) != 4 ||
         strcmp(token, "SPAWN") != 0)
-        goto error;
+        {
+            goto error;
+        }
+        else
+        {
+            spawnY += 0.5f;
+        }
 
     if (fscanf(file, "%31s", token) != 1 ||
+        strcmp(token, "HOTBAR") != 0)
+        goto error;
+	
+    for (i = 0; i < 9; i++)
+    {
+        if (fscanf(file, "%d", &loadedHotbar[i]) != 1)
+            goto error;
+
+        if (!IsValidBlockID(loadedHotbar[i]))
+            goto error;
+    }
+	if (fscanf(file, "%31s %d", token, &loadedCreativeMode) != 2 ||
+    	strcmp(token, "FLY") != 0 ||
+    	(loadedCreativeMode != 0 && loadedCreativeMode != 1))
+    	goto error;
+    
+	if (fscanf(file, "%31s", token) != 1 ||
         strcmp(token, "BLOCKS") != 0)
         goto error;
 
     if (!world.Resize(width, height, depth))
         goto error;
 
+    while (1)
+	{
+    	result = fscanf(file, "%d %d %d %d %d",
+    	    &x, &y, &z, &blockID, &orientation);
+	
+    	if (result == EOF)
+    	    break;
+	
+    	if (result != 5)
+    	    goto error;
+
+    	if (blockID == Block::EMPTY ||
+    	    !IsValidBlockID(blockID))
+    	    goto error;
+
+    	if (orientation < 0 || orientation > 5)
+    	    goto error;
+
+    	if (!Block::IsSlab(blockID) &&
+	        orientation > 2)
+    	    goto error;
+
+    	if (!world.SetBlock(x, y, z, blockID))
+    	    goto error;
+
+    	if (!world.SetOrientation(x, y, z, orientation))
+    	    goto error;
+	}
+	creativeMode = loadedCreativeMode;
     strcpy(worldName, loadedName);
 
-    while (1)
-    {
-        result = fscanf(file, "%d %d %d %d",
-            &x, &y, &z, &blockID);
-
-        if (result == EOF)
-            break;
-
-        if (result != 4)
-            goto error;
-
-        if (!world.SetBlock(x, y, z, blockID))
-            goto error;
-    }
+    for (i = 0; i < 9; i++)
+        hotbar[i] = loadedHotbar[i];
 
     fclose(file);
     return 1;

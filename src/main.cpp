@@ -54,7 +54,7 @@ static const char *textureFiles[] =
     "byell.pcx",    // 23
     "brick.pcx",    // 24
     "dirg.pcx",     // 25
-    "dir.pcx",      // 26
+    "dirt.pcx",      // 26
     "hojabr.pcx",   // 27
     "hojar.pcx",    // 28
     "hojay.pcx",    // 29
@@ -66,7 +66,31 @@ static const char *textureFiles[] =
     "tablaw.pcx",   // 35
     "woodb.pcx",    // 36
     "woodw.pcx",    // 37
-    "wime.pcx"      // 38
+    "wime.pcx" ,     // 38
+    "arir2.pcx",     // 39
+    "arir3.pcx",     // 40
+    "ldig.pcx",     // 41
+	"lbri.pcx",     // 42
+	"lston.pcx",    // 43
+	"lstok.pcx",    // 44
+	
+	"lbb1.pcx",    //45
+	"lbb2.pcx",    //46
+	"lbb.pcx",    //47
+	"lbbro.pcx",    //48
+	"lbcia.pcx",    //49
+	"lbg1.pcx",    //50
+	"lbg2.pcx",    //51
+	"lbgl.pcx",    //52
+	"lbgo.pcx",    //53
+	"lbmag.pcx",    //54
+	"lbora.pcx",    //55
+	"lbpin.pcx",    //56
+	"lbpur.pcx",    //57
+	"lbred.pcx",    //58
+	"lbw.pcx",    //59
+	"lbyel.pcx",    //60
+
 };
 
 #define TEXTURE_FILE_COUNT \
@@ -224,32 +248,62 @@ static void DrawCommandLine(
 
 static int BlockFromName(const char *name)
 {
-    if (strcmp(name, "grass") == 0)
-        return Block::GRASS;
+    int i;
+    int j;
+    int match;
 
-    if (strcmp(name, "glass") == 0)
-        return Block::GLASS;
+    char input[32];
+    const char *blockName;
 
-    if (strcmp(name, "leaves") == 0)
-        return Block::LEAVES;
+    /* Convertir el nombre recibido a mayusculas */
+    i = 0;
 
-    if (strcmp(name, "regrbl") == 0)
-        return Block::REGRBL;
+    while (name[i] != '\0' && i < 31)
+    {
+        input[i] = name[i];
 
-    if (strcmp(name, "stonek") == 0)
-        return Block::STONEK;
+        if (input[i] >= 'a' && input[i] <= 'z')
+            input[i] = input[i] - 'a' + 'A';
 
-    if (strcmp(name, "stone") == 0)
-        return Block::STONE;
+        i++;
+    }
 
-    if (strcmp(name, "wood") == 0)
-        return Block::WOOD;
+    input[i] = '\0';
 
-    if (strcmp(name, "wireframe") == 0)
-        return Block::WIREFRAME;
-
-	if (strcmp(name, "air") == 0)
+    /* AIR es un caso especial */
+    if (strcmp(input, "AIR") == 0)
         return Block::EMPTY;
+
+    /* Buscar en el registro de bloques */
+    for (i = 0; i < Block::GetAvailableCount(); i++)
+    {
+        int blockID = Block::GetAvailableID(i);
+
+        blockName = Block::GetName(blockID);
+
+        match = 1;
+
+        for (j = 0; input[j] != '\0' || blockName[j] != '\0'; j++)
+        {
+            char a = input[j];
+            char b = blockName[j];
+
+            if (a >= 'a' && a <= 'z')
+                a = a - 'a' + 'A';
+
+            if (b >= 'a' && b <= 'z')
+                b = b - 'a' + 'A';
+
+            if (a != b)
+            {
+                match = 0;
+                break;
+            }
+        }
+
+        if (match)
+            return blockID;
+    }
 
     return -1;
 }
@@ -287,7 +341,7 @@ static void ShowWorldList()
     char token[32];
     char internalName[64];
 
-    int version;
+
     int count;
     unsigned result;
 
@@ -312,12 +366,8 @@ static void ShowWorldList()
         {
             if (fscanf(file, "%31s", token) == 1 &&
                 strcmp(token, "MOTOR3D_WORLD") == 0 &&
-                fscanf(file, "%31s %d", token, &version) == 2 &&
-                strcmp(token, "VERSION") == 0 &&
-                version == 1 &&
-                fscanf(file, "%31s %63s",
-                    token, internalName) == 2 &&
-                strcmp(token, "NAME") == 0)
+                fscanf(file, "%31s %63s",token, internalName) == 2 &&
+    			strcmp(token, "NAME") == 0)
             {
                 count++;
 
@@ -357,7 +407,7 @@ static int FindWorldFileByInternalName(
     char token[32];
     char internalName[64];
 
-    int version;
+
     unsigned searchResult;
 
     searchResult = _dos_findfirst(
@@ -374,12 +424,8 @@ static int FindWorldFileByInternalName(
         {
             if (fscanf(file, "%31s", token) == 1 &&
                 strcmp(token, "MOTOR3D_WORLD") == 0 &&
-                fscanf(file, "%31s %d", token, &version) == 2 &&
-                strcmp(token, "VERSION") == 0 &&
-                version == 1 &&
-                fscanf(file, "%31s %63s",
-                    token, internalName) == 2 &&
-                strcmp(token, "NAME") == 0)
+                fscanf(file, "%31s %63s", token, internalName) == 2 &&
+    			strcmp(token, "NAME") == 0)
             {
                 if (strcmp(internalName, requestedName) == 0)
                 {
@@ -413,7 +459,7 @@ static int SelectWorldFile(char *result, int resultSize)
     char token[32];
     char internalName[64];
 
-    int version;
+
     int count;
     int choice;
     unsigned searchResult;
@@ -438,13 +484,10 @@ static int SelectWorldFile(char *result, int resultSize)
         if (file != NULL)
         {
             if (fscanf(file, "%31s", token) == 1 &&
-                strcmp(token, "MOTOR3D_WORLD") == 0 &&
-                fscanf(file, "%31s %d", token, &version) == 2 &&
-                strcmp(token, "VERSION") == 0 &&
-                version == 1 &&
-                fscanf(file, "%31s %63s",
-                    token, internalName) == 2 &&
-                strcmp(token, "NAME") == 0)
+    			strcmp(token, "MOTOR3D_WORLD") == 0 &&
+			    fscanf(file, "%31s %63s",
+			        token, internalName) == 2 &&
+			    strcmp(token, "NAME") == 0)
             {
                 if (count < 100)
                 {
@@ -500,6 +543,7 @@ static int SelectWorldFile(char *result, int resultSize)
     return 1;
 }
 
+
 static void DrawTextureIcon(
     Renderer &renderer,
     const TextureManager &textureManager,
@@ -512,11 +556,15 @@ static void DrawTextureIcon(
     const Texture *texture;
     int width;
     int height;
+    int drawWidth;
+    int drawHeight;
     int px;
     int py;
     int tx;
     int ty;
-	
+    int offsetX;
+    int offsetY;
+
     texture = textureManager.GetTexture(textureID);
 
     if (!texture || !texture->IsValid())
@@ -525,35 +573,55 @@ static void DrawTextureIcon(
     width = texture->GetWidth();
     height = texture->GetHeight();
 
-    for (py = 0; py < size; py++)
-	{
-    	for (px = 0; px < size; px++)
-    	{
-        	tx = px * width / size;
-	        ty = py * height / size;
+    if (width <= 0 || height <= 0)
+        return;
 
-    	    if (tx >= width) tx = width - 1;
-    	    if (ty >= height) ty = height - 1;
+    /* Calcular dimensiones conservando la proporcion */
+    if (width >= height)
+    {
+        drawWidth = size;
+        drawHeight = height * size / width;
+    }
+    else
+    {
+        drawHeight = size;
+        drawWidth = width * size / height;
+    }
 
-    	    renderer.PutPixel(
-    	        x + px,
-    	        y + py,
-    	        texture->GetPixel(tx, ty)
-    	    );
-    	}
-	}
+    if (drawWidth < 1) drawWidth = 1;
+    if (drawHeight < 1) drawHeight = 1;
+
+    /* Centrar la imagen */
+    offsetX = (size - drawWidth) / 2;
+    offsetY = (size - drawHeight) / 2;
+
+    for (py = 0; py < drawHeight; py++)
+    {
+        for (px = 0; px < drawWidth; px++)
+        {
+            tx = px * width / drawWidth;
+            ty = py * height / drawHeight;
+
+            renderer.PutPixel(
+                x + offsetX + px,
+                y + offsetY + py,
+                texture->GetPixel(tx, ty)
+            );
+        }
+    }
 }
+
 
 static int hotbarSlots[9] =
 {
-    Block::GRASS,
-    Block::GLASS,
-    Block::LEAVES,
-    Block::REGRBL,
-    Block::STONEK,
-    Block::STONE,
-    Block::WOOD,
-    Block::WIREFRAME,
+    Block::EMPTY,
+    Block::EMPTY,
+    Block::EMPTY,
+    Block::EMPTY,
+    Block::EMPTY,
+    Block::EMPTY,
+    Block::EMPTY,
+    Block::EMPTY,
     Block::EMPTY
 };
 
@@ -657,8 +725,10 @@ static void DrawInventory(
 
 
 
+
 static void DrawBlockMenu(
     Renderer &renderer,
+    const TextureManager &textureManager,
     int blockIndex,
     int targetSlot
 )
@@ -670,13 +740,19 @@ static void DrawBlockMenu(
     int count;
     int visible;
     int color;
+    int selectedBlock;
+	int slabOrientation;
+    int textureID;
+    int previewX;
+    int previewY;
     char text[32];
 
-    const int panelX = 20;
+    const int panelX = 10;
     const int panelY = 10;
-    const int panelWidth = 160;
+    const int panelWidth = 180;
     const int panelHeight = 105;
     const int maxVisible = 7;
+    const int previewSize = 40;
 
     x = panelX;
     y = panelY;
@@ -723,6 +799,7 @@ static void DrawBlockMenu(
     if (visible > maxVisible)
         visible = maxVisible;
 
+    // Lista de bloques
     for (i = 0; i < visible; i++)
     {
         int current;
@@ -746,9 +823,60 @@ static void DrawBlockMenu(
         );
     }
 
+    // Vista previa del bloque seleccionado
+    if (blockIndex >= 0 && blockIndex < count)
+    {
+        selectedBlock = Block::GetAvailableID(blockIndex);
+        textureID = Block::GetTextureID(selectedBlock);
+
+        previewX = x + 125;
+        previewY = y + 42;
+
+        DrawText(renderer, x + 126, y + 29,
+                 "PREVIEW", UI_WHITE_INDEX);
+
+        // Marco de la vista previa
+        renderer.DrawLine(
+            previewX - 2, previewY - 2,
+            previewX + previewSize + 1, previewY - 2,
+            UI_GRAY_INDEX
+        );
+
+        renderer.DrawLine(
+            previewX - 2, previewY + previewSize + 1,
+            previewX + previewSize + 1, previewY + previewSize + 1,
+            UI_GRAY_INDEX
+        );
+
+        renderer.DrawLine(
+            previewX - 2, previewY - 2,
+            previewX - 2, previewY + previewSize + 1,
+            UI_GRAY_INDEX
+        );
+
+        renderer.DrawLine(
+            previewX + previewSize + 1, previewY - 2,
+            previewX + previewSize + 1, previewY + previewSize + 1,
+            UI_GRAY_INDEX
+        );
+
+        if (textureID >= 0)
+        {
+            DrawTextureIcon(
+                renderer,
+                textureManager,
+                textureID,
+                previewX,
+                previewY,
+                previewSize
+            );
+        }
+    }
+
     DrawText(renderer, x + 8, y + 88,
              "ENTER: SET  ESC: EXIT", UI_WHITE_INDEX);
 }
+
 
 
 struct RaycastHit
@@ -763,7 +891,8 @@ struct RaycastHit
     int previousZ;
 };
 
-static int RaycastWorld(
+
+int RaycastWorld(
     const BlockWorld &world,
     float originX,
     float originY,
@@ -775,77 +904,342 @@ static int RaycastWorld(
     RaycastHit &result
 )
 {
-    int x, y, z;
-    int stepX, stepY, stepZ;
+    int x;
+    int y;
+    int z;
 
-    float deltaX, deltaY, deltaZ;
-    float maxX, maxY, maxZ;
+    int stepX;
+    int stepY;
+    int stepZ;
+
+    int blockID;
+	int slabOrientation;
+    float deltaX;
+    float deltaY;
+    float deltaZ;
+
+    float maxX;
+    float maxY;
+    float maxZ;
 
     float t;
+    float cellEnter;
+    float cellExit;
+
+    float boxMinX;
+    float boxMaxX;
+    float boxMinY;
+    float boxMaxY;
+    float boxMinZ;
+    float boxMaxZ;
+
+    float t1;
+    float t2;
+    float temp;
+
+    float tNear;
+    float tFar;
+	float nearX;
+	float nearY;
+	float nearZ;
+
 
     result.hit = 0;
+
+    result.x = 0;
+    result.y = 0;
+    result.z = 0;
+
+    result.previousX = 0;
+    result.previousY = 0;
+    result.previousZ = 0;
 
     x = (int)floor(originX);
     y = (int)floor(originY);
     z = (int)floor(originZ);
 
-    result.previousX = x;
-    result.previousY = y;
-    result.previousZ = z;
+    stepX = 0;
+    stepY = 0;
+    stepZ = 0;
 
-    stepX = (dirX > 0.0f) ? 1 : -1;
-    stepY = (dirY > 0.0f) ? 1 : -1;
-    stepZ = (dirZ > 0.0f) ? 1 : -1;
+    deltaX = 1.0e30f;
+    deltaY = 1.0e30f;
+    deltaZ = 1.0e30f;
 
-    if (dirX == 0.0f)
+    maxX = 1.0e30f;
+    maxY = 1.0e30f;
+    maxZ = 1.0e30f;
+
+    if (dirX > 0.0f)
     {
-        deltaX = 1.0e30f;
-        maxX = 1.0e30f;
+        stepX = 1;
+        deltaX = 1.0f / dirX;
+        maxX = ((float)(x + 1) - originX) / dirX;
     }
-    else
+    else if (dirX < 0.0f)
     {
-        deltaX = (float)fabs(1.0f / dirX);
-
-        if (dirX > 0.0f)
-            maxX = ((float)(x + 1) - originX) / dirX;
-        else
-            maxX = (originX - (float)x) / -dirX;
-    }
-
-    if (dirY == 0.0f)
-    {
-        deltaY = 1.0e30f;
-        maxY = 1.0e30f;
-    }
-    else
-    {
-        deltaY = (float)fabs(1.0f / dirY);
-
-        if (dirY > 0.0f)
-            maxY = ((float)(y + 1) - originY) / dirY;
-        else
-            maxY = (originY - (float)y) / -dirY;
+        stepX = -1;
+        deltaX = -1.0f / dirX;
+        maxX = (originX - (float)x) / -dirX;
     }
 
-    if (dirZ == 0.0f)
+    if (dirY > 0.0f)
     {
-        deltaZ = 1.0e30f;
-        maxZ = 1.0e30f;
+        stepY = 1;
+        deltaY = 1.0f / dirY;
+        maxY = ((float)(y + 1) - originY) / dirY;
     }
-    else
+    else if (dirY < 0.0f)
     {
-        deltaZ = (float)fabs(1.0f / dirZ);
-
-        if (dirZ > 0.0f)
-            maxZ = ((float)(z + 1) - originZ) / dirZ;
-        else
-            maxZ = (originZ - (float)z) / -dirZ;
+        stepY = -1;
+        deltaY = -1.0f / dirY;
+        maxY = (originY - (float)y) / -dirY;
     }
 
-    while (1)
+    if (dirZ > 0.0f)
     {
-        if (Block::IsSolid(world.GetBlock(x, y, z)) ||
-    		world.GetBlock(x, y, z) == Block::WIREFRAME)
+        stepZ = 1;
+        deltaZ = 1.0f / dirZ;
+        maxZ = ((float)(z + 1) - originZ) / dirZ;
+    }
+    else if (dirZ < 0.0f)
+    {
+        stepZ = -1;
+        deltaZ = -1.0f / dirZ;
+        maxZ = (originZ - (float)z) / -dirZ;
+    }
+
+    cellEnter = 0.0f;
+
+    while (cellEnter <= maxDistance)
+    {
+        blockID = world.GetBlock(x, y, z);
+
+        cellExit = maxX;
+
+        if (maxY < cellExit)
+            cellExit = maxY;
+
+        if (maxZ < cellExit)
+            cellExit = maxZ;
+
+        if (cellExit > maxDistance)
+            cellExit = maxDistance;
+
+		if (Block::IsSlab(blockID))
+        {
+                        /*
+                Caja real de la losa según su orientación.
+            */
+
+            slabOrientation =
+                world.GetOrientation(x, y, z);
+
+            boxMinX = (float)x;
+            boxMaxX = (float)x + 1.0f;
+
+            boxMinY = (float)y;
+            boxMaxY = (float)y + 1.0f;
+
+            boxMinZ = (float)z;
+            boxMaxZ = (float)z + 1.0f;
+
+            switch (slabOrientation)
+            {
+                case 1:
+                    /* Mitad superior */
+                    boxMinY = (float)y + 0.5f;
+                    break;
+
+                case 2:
+                    /* Mitad X- */
+                    boxMaxX = (float)x + 0.5f;
+                    break;
+
+                case 3:
+                    /* Mitad X+ */
+                    boxMinX = (float)x + 0.5f;
+                    break;
+
+                case 4:
+                    /* Mitad Z- */
+                    boxMaxZ = (float)z + 0.5f;
+                    break;
+
+                case 5:
+                    /* Mitad Z+ */
+                    boxMinZ = (float)z + 0.5f;
+                    break;
+
+                default:
+                    /* Mitad inferior */
+                    boxMaxY = (float)y + 0.5f;
+                    break;
+            }
+
+            tNear = -1.0e30f;
+            tFar = 1.0e30f;
+			nearX = -1.0e30f;
+			nearY = -1.0e30f;
+			nearZ = -1.0e30f;
+
+            /* Eje X */
+
+            if (dirX == 0.0f)
+            {
+                if (originX < boxMinX ||
+                    originX > boxMaxX)
+                {
+                    tFar = -1.0f;
+                }
+            }
+            else
+            {
+                t1 = (boxMinX - originX) / dirX;
+                t2 = (boxMaxX - originX) / dirX;
+
+                if (t1 > t2)
+                {
+                    temp = t1;
+                    t1 = t2;
+                    t2 = temp;
+                }
+				nearX = t1;
+                if (t1 > tNear)
+                    tNear = t1;
+
+                if (t2 < tFar)
+                    tFar = t2;
+            }
+
+            /* Eje Y */
+
+            if (dirY == 0.0f)
+            {
+                if (originY < boxMinY ||
+                    originY > boxMaxY)
+                {
+                    tFar = -1.0f;
+                }
+            }
+            else
+            {
+                t1 = (boxMinY - originY) / dirY;
+                t2 = (boxMaxY - originY) / dirY;
+
+                if (t1 > t2)
+                {
+                    temp = t1;
+                    t1 = t2;
+                    t2 = temp;
+                }
+				nearY = t1;
+                if (t1 > tNear)
+                    tNear = t1;
+
+                if (t2 < tFar)
+                    tFar = t2;
+            }
+
+            /* Eje Z */
+
+            if (dirZ == 0.0f)
+            {
+                if (originZ < boxMinZ ||
+                    originZ > boxMaxZ)
+                {
+                    tFar = -1.0f;
+                }
+            }
+            else
+            {
+                t1 = (boxMinZ - originZ) / dirZ;
+                t2 = (boxMaxZ - originZ) / dirZ;
+
+                if (t1 > t2)
+                {
+                    temp = t1;
+                    t1 = t2;
+                    t2 = temp;
+                }
+				nearZ = t1;
+                if (t1 > tNear)
+                    tNear = t1;
+
+                if (t2 < tFar)
+                    tFar = t2;
+            }
+
+            /*
+                La interseccion debe ocurrir dentro
+                del tramo del rayo correspondiente
+                a esta celda del DDA.
+            */
+
+            if (tFar >= tNear &&
+    			tFar >= cellEnter &&
+			    tNear <= cellExit &&
+			    tFar >= 0.0f)
+			{
+			    result.hit = 1;
+
+			    result.x = x;
+			    result.y = y;
+			    result.z = z;
+
+		    /* Determinar la cara de entrada. */
+
+    			if (nearY == tNear)
+			    {
+			        if (dirY < 0.0f)
+			        {
+			            /* Cara superior. */
+            			result.previousX = x;
+			            result.previousY = y + 1;
+			            result.previousZ = z;
+			        }
+			        else
+			        {
+			            /* Cara inferior. */
+			            result.previousX = x;
+            			result.previousY = y - 1;
+			            result.previousZ = z;
+			        }
+			    }
+			    else if (nearX == tNear)
+			    {
+			        if (dirX > 0.0f)
+        			{
+			            result.previousX = x - 1;
+			        }
+			        else
+			        {
+            			result.previousX = x + 1;
+			        }
+
+			        result.previousY = y;
+			        result.previousZ = z;
+			    }
+			    else
+			    {
+			        if (dirZ > 0.0f)
+		        	{
+		          		result.previousZ = z - 1;
+		        	}
+      				else
+     				{
+		            	result.previousZ = z + 1;
+        			}
+
+	        		result.previousX = x;
+	        		result.previousY = y;
+			    }
+
+			    return 1;
+			}
+        }
+        else if (Block::IsSolid(blockID) ||
+                 blockID == Block::WIREFRAME)
         {
             result.hit = 1;
 
@@ -881,10 +1275,13 @@ static int RaycastWorld(
 
         if (t > maxDistance)
             break;
+
+        cellEnter = t;
     }
 
     return 0;
 }
+
 
 
 static int BlockIntersectsPlayer(
@@ -920,30 +1317,77 @@ static int BlockIntersectsPlayer(
     return 1;
 }
 
+
 static void DrawSelectionBox(
-    Renderer &renderer,
+    const BlockWorld &world,
+	Renderer &renderer,
     const Camera &camera,
     int x,
     int y,
-    int z
+    int z,
+    int blockID
 )
 {
     Vector3 v[8];
     int sx[8];
     int sy[8];
     float depth;
+    float minX, maxX;
+	float minY, maxY;
+	float minZ, maxZ;
+	int orientation;
     int i;
 
-    v[0] = Vector3((float)x,     (float)y,     (float)z);
-    v[1] = Vector3((float)x + 1, (float)y,     (float)z);
-    v[2] = Vector3((float)x + 1, (float)y + 1, (float)z);
-    v[3] = Vector3((float)x,     (float)y + 1, (float)z);
+        minX = (float)x;
+    maxX = (float)x + 1.0f;
 
-    v[4] = Vector3((float)x,     (float)y,     (float)z + 1);
-    v[5] = Vector3((float)x + 1, (float)y,     (float)z + 1);
-    v[6] = Vector3((float)x + 1, (float)y + 1, (float)z + 1);
-    v[7] = Vector3((float)x,     (float)y + 1, (float)z + 1);
+    minY = (float)y;
+    maxY = (float)y + 1.0f;
 
+    minZ = (float)z;
+    maxZ = (float)z + 1.0f;
+
+    if (Block::IsSlab(blockID))
+    {
+        orientation = world.GetOrientation(x, y, z);
+
+        switch (orientation)
+        {
+            case 1:
+                minY = (float)y + 0.5f;
+                break;
+
+            case 2:
+                maxX = (float)x + 0.5f;
+                break;
+
+            case 3:
+                minX = (float)x + 0.5f;
+                break;
+
+            case 4:
+                maxZ = (float)z + 0.5f;
+                break;
+
+            case 5:
+                minZ = (float)z + 0.5f;
+                break;
+
+            default:
+                maxY = (float)y + 0.5f;
+                break;
+        }
+    }
+
+    v[0] = Vector3(minX, minY, minZ);
+    v[1] = Vector3(maxX, minY, minZ);
+    v[2] = Vector3(maxX, maxY, minZ);
+    v[3] = Vector3(minX, maxY, minZ);
+
+    v[4] = Vector3(minX, minY, maxZ);
+    v[5] = Vector3(maxX, minY, maxZ);
+    v[6] = Vector3(maxX, maxY, maxZ);
+    v[7] = Vector3(minX, maxY, maxZ);
     for (i = 0; i < 8; i++)
     {
         if (!camera.Project(
@@ -954,24 +1398,25 @@ static void DrawSelectionBox(
         }
     }
 
-    // Cara frontal
+    /* Cara frontal */
     renderer.DrawLine(sx[0], sy[0], sx[1], sy[1], 15);
     renderer.DrawLine(sx[1], sy[1], sx[2], sy[2], 15);
     renderer.DrawLine(sx[2], sy[2], sx[3], sy[3], 15);
     renderer.DrawLine(sx[3], sy[3], sx[0], sy[0], 15);
 
-    // Cara trasera
+    /* Cara trasera */
     renderer.DrawLine(sx[4], sy[4], sx[5], sy[5], 15);
     renderer.DrawLine(sx[5], sy[5], sx[6], sy[6], 15);
     renderer.DrawLine(sx[6], sy[6], sx[7], sy[7], 15);
     renderer.DrawLine(sx[7], sy[7], sx[4], sy[4], 15);
 
-    // Unir ambas caras
+    /* Unir ambas caras */
     renderer.DrawLine(sx[0], sy[0], sx[4], sy[4], 15);
     renderer.DrawLine(sx[1], sy[1], sx[5], sy[5], 15);
     renderer.DrawLine(sx[2], sy[2], sx[6], sy[6], 15);
     renderer.DrawLine(sx[3], sy[3], sx[7], sy[7], 15);
 }
+
 
 static void DrawCrosshair(Renderer &renderer)
 {
@@ -1023,6 +1468,7 @@ int main()
    
 
     Model model;
+	Model slabModel;
     ModelRenderer modelRenderer;
 	
 	BlockWorld world(20, 20, 20);
@@ -1127,6 +1573,7 @@ int main()
 
 	int previousButtons;
 	int selectedBlock;
+	int slabOrientation;
 	int selectedSlot;
 	int inventoryMenuActive;
 	int menuBlockIndex;
@@ -1171,6 +1618,14 @@ int main()
 	    printf("Compruebe que las texturas no superen 250 colores distintos.\n");
 	    getch();
 	    return 1;
+	}
+	/* Cargar modelo de losa */
+
+	if (!OBJLoader::Load("build/slab.obj", slabModel))
+	{
+    	printf("Error cargando build/slab.obj\n");
+    	getch();
+    	return 1;
 	}
     // --------------------------------------------------------
     // Menu principal MOTOR3D
@@ -1281,10 +1736,14 @@ int main()
                     world,
                     cameraX,
                     cameraY,
-                    cameraZ))
+                    cameraZ,
+					hotbarSlots,
+					creativeMode
+					))
                 {
                     worldReady = 1;
-
+					coordinatesVisible = creativeMode;
+					selectedBlock = hotbarSlots[selectedSlot];
                     printf("\nMundo cargado: %s\n", worldName);
                     printf("Archivo: %s\n", worldFileName);
                     getch();
@@ -1310,43 +1769,12 @@ int main()
                 break;
 
 			case '5':
-			    printf("\nNombre del mundo a eliminar: ");
-			    scanf("%63s", newWorldName);
-
-			    strncpy(worldFileName, newWorldName,
-            			sizeof(worldFileName) - 1);
-			    worldFileName[sizeof(worldFileName) - 1] = '\0';
-
-			    /* Agregar extension */
-			    if (strstr(worldFileName, ".wld") == NULL &&
-			        strstr(worldFileName, ".WLD") == NULL)
-			    {
-			        strcat(worldFileName, ".wld");
-			    }
-
-			    {
-			        FILE *testFile;
-
-			        testFile = fopen(worldFileName, "rb");
-
-			        if (testFile == NULL)
-			        {
-			            if (!FindWorldFileByInternalName(
-			                newWorldName,
-			                worldFileName,
-			                sizeof(worldFileName)))
-			            {
-			                printf("\nNo se encontro el mundo.\n");
-			                getch();
-			                break;
-		            }
-			        }
-			        else
-			        {
-			            fclose(testFile);
-			        }
-			    }
-
+			    if (!SelectWorldFile(
+    				worldFileName,
+    				sizeof(worldFileName)))
+				{
+   					break;
+				}
 			    printf("\nArchivo encontrado: %s\n", worldFileName);
 			    printf("Eliminar este mundo? (S/N): ");
 			    fflush(stdout);
@@ -1392,7 +1820,7 @@ int main()
 
 	printf("\nMundo preparado: %s\n", worldName);
 	
-    if (!world.BuildMesh(model))
+	if (!world.BuildMesh(model, &slabModel))
     {
         printf("\nError generando la malla del mundo.\n");
         getch();
@@ -1407,7 +1835,9 @@ int main()
 	    world,
 	    cameraX,
 	    cameraY,
-	    cameraZ))
+	    cameraZ,
+		hotbarSlots,
+		creativeMode))
 	{
 	    printf("\nMundo guardado automaticamente: %s\n",
 	           worldFileName);
@@ -1758,7 +2188,9 @@ if (kbhit())
 			        world,
 			        cameraX,
 			        cameraY,
-			        cameraZ
+			        cameraZ,
+					hotbarSlots,
+					creativeMode
 			    ))
 			    {
 			        strcpy(consoleMessage, "MUNDO GUARDADO");
@@ -1785,10 +2217,13 @@ if (kbhit())
                     world,
                     cameraX,
                     cameraY,
-                    cameraZ
+                    cameraZ,
+					hotbarSlots,
+					creativeMode
                 ))
                 {
                     worldChanged = 1;
+					coordinatesVisible = creativeMode;
                     strcpy(consoleMessage, "MUNDO CARGADO");
                 }
                 else
@@ -1803,7 +2238,7 @@ if (kbhit())
 			}
 
 		    messageUntil = time(0) + 1;
-
+			selectedBlock = hotbarSlots[selectedSlot];
 		    commandLength = 0;
 		    commandBuffer[0] = '\0';
 }
@@ -1919,26 +2354,6 @@ if (kbhit())
 
             case 27:
     			/* Guardar automaticamente antes de salir */
-
-			    if (worldFileName[0] != '\0')
-			    {
-			        if (SaveWorld(
-            			worldFileName,
-            			worldName,
-            			world,
-            			cameraX,
-            			cameraY,
-            			cameraZ
-			        ))
-			        {
-			            strcpy(consoleMessage, "MUNDO GUARDADO AL SALIR");
-			        }
-			        else
-			        {
-			            strcpy(consoleMessage, "ERROR AL GUARDAR EL MUNDO");
-			        }
-			    }
-
 			    running = 0;
 			    break;
 
@@ -1964,15 +2379,47 @@ if (kbhit())
 
             case 'r':
 			case 'R':
-    			if (creativeMode)
+			    if (creativeMode)
         			moveY += 0.2f;
-			    break;
-
+    			break;
 			case 'f':
 			case 'F':
 			    if (creativeMode)
 			        moveY -= 0.2f;
 			    break;
+			case 'q':
+			case 'Q':
+			    if (rayHit.hit &&
+    				Block::IsSlab(
+        				world.GetBlock(
+            				rayHit.x,
+				            rayHit.y,
+				            rayHit.z
+				        )
+				    ))
+			    {
+			        slabOrientation =
+            			world.GetOrientation(
+			                rayHit.x,
+			                rayHit.y,
+			                rayHit.z
+            			);
+
+			        slabOrientation++;
+
+			        if (slabOrientation > 5)
+            			slabOrientation = 0;
+
+			        if (world.SetOrientation(
+            			rayHit.x,
+            			rayHit.y,
+            			rayHit.z,
+            			slabOrientation))
+			        {
+            			worldChanged = 1;
+			        }
+			    }
+			    break;		
 			case ' ':
     			if (!creativeMode && canJump)
     			{
@@ -2102,7 +2549,7 @@ if (kbhit())
         // Reconstruir la malla si hubo modificaciones
         if (worldChanged)
         {
-            world.BuildMesh(model);
+            world.BuildMesh(model, &slabModel);
 
             // Actualizar el bloque apuntado
             RaycastWorld(
@@ -2149,11 +2596,13 @@ if (kbhit())
 		    world.IsInside(rayHit.x, rayHit.y, rayHit.z))
 		{
 		    DrawSelectionBox(
+    			world,
 		        renderer,
 		        camera,
 		        rayHit.x,
 		        rayHit.y,
-		        rayHit.z
+		        rayHit.z,
+				world.GetBlock(rayHit.x, rayHit.y, rayHit.z)
 		    );
 		}
         // ----------------------------------------------------
@@ -2195,9 +2644,11 @@ if (kbhit())
     		if (inventoryMenuActive)
     		{
         		DrawBlockMenu(
-            		renderer,
-            		menuBlockIndex,
-            		menuTargetSlot
+    				renderer,
+				    textureManager,
+				    menuBlockIndex,
+				    menuTargetSlot
+				
         		);
     		}
 		}
@@ -2242,9 +2693,37 @@ if (kbhit())
     // --------------------------------------------------------
     // Finalizar video
     // --------------------------------------------------------
-	Mouse::Shutdown();
-    Video::Shutdown();
+	    Mouse::Shutdown();
+    	Video::Shutdown();
 
-    return 0;
+	    /* Guardar mundo al salir */
+
+	    if (worldFileName[0] != '\0')
+	    {
+	        if (SaveWorld(
+	            worldFileName,
+	            worldName,
+	            world,
+	            cameraX,
+	            cameraY,
+	            cameraZ,
+	            hotbarSlots,
+				creativeMode))
+	        {
+	            printf("\nMUNDO GUARDADO AL SALIR: %s\n",
+	                worldFileName);
+	        }
+	        else
+	        {
+	            printf("\nERROR AL GUARDAR EL MUNDO: %s\n",
+	                worldFileName);
+	        }
+	    }
+	    else
+	    {
+	        printf("\nERROR: NOMBRE DE ARCHIVO VACIO.\n");
+	    }
+
+	    return 0;
 }
 

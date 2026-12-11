@@ -1,3 +1,4 @@
+
 #ifndef WORLDFILE_H
 #define WORLDFILE_H
 
@@ -9,7 +10,9 @@ int SaveWorld(
     const BlockWorld &world,
     float spawnX,
     float spawnY,
-    float spawnZ
+    float spawnZ,
+    const int hotbar[9],
+    int creativeMode
 );
 
 int LoadWorld(
@@ -19,7 +22,10 @@ int LoadWorld(
     BlockWorld &world,
     float &spawnX,
     float &spawnY,
-    float &spawnZ
+    float &spawnZ,
+    int hotbar[9],
+    int &creativeMode
 );
 
 #endif
+

@@ -23,6 +23,12 @@ private:
         float y,
         float z
     );
+	    static int TryStep(
+        const BlockWorld &world,
+        float x,
+        float &y,
+        float z
+    );
 };
 
 #endif

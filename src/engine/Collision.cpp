@@ -7,6 +7,7 @@
 #define PLAYER_HEAD         0.18f
 #define COLLISION_EPSILON   0.001f
 
+
 int Collision::Check(
     const BlockWorld &world,
     float x,
@@ -19,21 +20,34 @@ int Collision::Check(
     int minZ, maxZ;
 
     int bx, by, bz;
+    int blockID;
+    int orientation;
 
-    float bottom;
-    float top;
+    float playerMinX, playerMaxX;
+    float playerMinY, playerMaxY;
+    float playerMinZ, playerMaxZ;
 
-    bottom = y - PLAYER_EYE_HEIGHT;
-    top = y + PLAYER_HEAD;
+    float blockMinX, blockMaxX;
+    float blockMinY, blockMaxY;
+    float blockMinZ, blockMaxZ;
 
-    minX = (int)floor(x - PLAYER_RADIUS);
-    maxX = (int)floor(x + PLAYER_RADIUS - COLLISION_EPSILON);
+    playerMinX = x - PLAYER_RADIUS;
+    playerMaxX = x + PLAYER_RADIUS;
 
-    minY = (int)floor(bottom);
-    maxY = (int)floor(top - COLLISION_EPSILON);
+    playerMinY = y - PLAYER_EYE_HEIGHT;
+    playerMaxY = y + PLAYER_HEAD;
 
-    minZ = (int)floor(z - PLAYER_RADIUS);
-    maxZ = (int)floor(z + PLAYER_RADIUS - COLLISION_EPSILON);
+    playerMinZ = z - PLAYER_RADIUS;
+    playerMaxZ = z + PLAYER_RADIUS;
+
+    minX = (int)floor(playerMinX);
+    maxX = (int)floor(playerMaxX - COLLISION_EPSILON);
+
+    minY = (int)floor(playerMinY);
+    maxY = (int)floor(playerMaxY - COLLISION_EPSILON);
+
+    minZ = (int)floor(playerMinZ);
+    maxZ = (int)floor(playerMaxZ - COLLISION_EPSILON);
 
     for (by = minY; by <= maxY; by++)
     {
@@ -41,13 +55,202 @@ int Collision::Check(
         {
             for (bx = minX; bx <= maxX; bx++)
             {
-                if (Block::IsSolid(
-                    world.GetBlock(bx, by, bz)))
+                blockID = world.GetBlock(bx, by, bz);
+
+                if (!Block::IsSolid(blockID))
+                    continue;
+
+                blockMinX = (float)bx;
+                blockMaxX = (float)bx + 1.0f;
+
+                blockMinY = (float)by;
+                blockMaxY = (float)by + 1.0f;
+
+                blockMinZ = (float)bz;
+                blockMaxZ = (float)bz + 1.0f;
+
+                if (Block::IsSlab(blockID))
+                {
+                    orientation =
+                        world.GetOrientation(bx, by, bz);
+
+                    switch (orientation)
+                    {
+                        case 1:
+                            blockMinY = (float)by + 0.5f;
+                            break;
+
+                        case 2:
+                            blockMaxX = (float)bx + 0.5f;
+                            break;
+
+                        case 3:
+                            blockMinX = (float)bx + 0.5f;
+                            break;
+
+                        case 4:
+                            blockMaxZ = (float)bz + 0.5f;
+                            break;
+
+                        case 5:
+                            blockMinZ = (float)bz + 0.5f;
+                            break;
+
+                        default:
+                            blockMaxY = (float)by + 0.5f;
+                            break;
+                    }
+                }
+
+                /* Comprobar interseccion en los tres ejes */
+
+                if (playerMaxX > blockMinX + COLLISION_EPSILON &&
+                    playerMinX < blockMaxX - COLLISION_EPSILON &&
+                    playerMaxY > blockMinY + COLLISION_EPSILON &&
+                    playerMinY < blockMaxY - COLLISION_EPSILON &&
+                    playerMaxZ > blockMinZ + COLLISION_EPSILON &&
+                    playerMinZ < blockMaxZ - COLLISION_EPSILON)
                 {
                     return 1;
                 }
             }
         }
+    }
+
+    return 0;
+}
+int Collision::TryStep(
+    const BlockWorld &world,
+    float x,
+    float &y,
+    float z
+)
+{
+    int minX, maxX;
+    int minY, maxY;
+    int minZ, maxZ;
+
+    int bx, by, bz;
+    int blockID;
+    int orientation;
+
+    float feetY;
+    float stepHeight;
+    float bestStep;
+    float candidateY;
+
+    float blockMinX, blockMaxX;
+    float blockMinY, blockMaxY;
+    float blockMinZ, blockMaxZ;
+
+    float targetY;
+
+    feetY = y - PLAYER_EYE_HEIGHT;
+
+    minX = (int)floor(x - PLAYER_RADIUS);
+    maxX = (int)floor(x + PLAYER_RADIUS - COLLISION_EPSILON);
+
+    minY = (int)floor(feetY);
+    maxY = (int)floor(feetY + 0.5f + COLLISION_EPSILON);
+
+    minZ = (int)floor(z - PLAYER_RADIUS);
+    maxZ = (int)floor(z + PLAYER_RADIUS - COLLISION_EPSILON);
+
+    bestStep = 0.0f;
+    targetY = y;
+
+    for (by = minY; by <= maxY; by++)
+    {
+        for (bz = minZ; bz <= maxZ; bz++)
+        {
+            for (bx = minX; bx <= maxX; bx++)
+            {
+                blockID = world.GetBlock(bx, by, bz);
+
+                if (!Block::IsSolid(blockID))
+                    continue;
+
+                blockMinX = (float)bx;
+                blockMaxX = (float)bx + 1.0f;
+
+                blockMinY = (float)by;
+                blockMaxY = (float)by + 1.0f;
+
+                blockMinZ = (float)bz;
+                blockMaxZ = (float)bz + 1.0f;
+
+                if (Block::IsSlab(blockID))
+                {
+                    orientation =
+                        world.GetOrientation(bx, by, bz);
+
+                    switch (orientation)
+                    {
+                        case 1:
+                            blockMinY = (float)by + 0.5f;
+                            break;
+
+                        case 2:
+                            blockMaxX = (float)bx + 0.5f;
+                            break;
+
+                        case 3:
+                            blockMinX = (float)bx + 0.5f;
+                            break;
+
+                        case 4:
+                            blockMaxZ = (float)bz + 0.5f;
+                            break;
+
+                        case 5:
+                            blockMinZ = (float)bz + 0.5f;
+                            break;
+
+                        default:
+                            blockMaxY = (float)by + 0.5f;
+                            break;
+                    }
+                }
+
+                /*
+                    Comprobar solapamiento horizontal.
+                */
+                if (x + PLAYER_RADIUS <= blockMinX + COLLISION_EPSILON ||
+                    x - PLAYER_RADIUS >= blockMaxX - COLLISION_EPSILON ||
+                    z + PLAYER_RADIUS <= blockMinZ + COLLISION_EPSILON ||
+                    z - PLAYER_RADIUS >= blockMaxZ - COLLISION_EPSILON)
+                    continue;
+
+                /*
+                    Calcular altura desde los pies.
+                */
+                stepHeight = blockMaxY - feetY;
+
+                if (stepHeight <= COLLISION_EPSILON ||
+                    stepHeight > 0.5f + COLLISION_EPSILON)
+                    continue;
+
+                if (stepHeight <= bestStep)
+                    continue;
+
+                candidateY = y + stepHeight;
+
+                /*
+                    Comprobar que el cuerpo tenga espacio.
+                */
+                if (!Check(world, x, candidateY, z))
+                {
+                    bestStep = stepHeight;
+                    targetY = candidateY;
+                }
+            }
+        }
+    }
+
+    if (bestStep > 0.0f)
+    {
+        y = targetY;
+        return 1;
     }
 
     return 0;
@@ -67,10 +270,18 @@ int Collision::Move(
     int landed = 0;
 
     // Movimiento en X
-    newPosition = x + moveX;
+	newPosition = x + moveX;
 
-    if (!Check(world, newPosition, y, z))
-        x = newPosition;
+	if (!Check(world, newPosition, y, z))
+	{
+    	x = newPosition;
+	}
+	else if (moveY <= 0.0f &&
+    	     Check(world, x, y - 0.02f, z) &&
+    	     TryStep(world, newPosition, y, z))
+	{
+    	x = newPosition;
+	}
 
     // Movimiento en Y
     newPosition = y + moveY;
@@ -85,17 +296,18 @@ int Collision::Move(
     }
 
         // Movimiento en Z
-    	newPosition = z + moveZ;
+    newPosition = z + moveZ;
 
-    	if (!Check(world, x, y, newPosition))
-        	z = newPosition;
-
-    	// Comprobar si el jugador esta apoyado sobre un bloque
-    	if (!landed && moveY <= 0.0f)
-    	{
-        	if (Check(world, x, y - 0.02f, z))
-            	landed = 1;
-    	}
+    if (!Check(world, x, y, newPosition))
+    {
+        z = newPosition;
+    }
+    else if (moveY <= 0.0f &&
+             Check(world, x, y - 0.02f, z) &&
+             TryStep(world, x, y, newPosition))
+    {
+        z = newPosition;
+    }
 
     	return landed;
 }
