@@ -66,8 +66,16 @@ public:
 	    LROJO = 56,
 	    LMARRON = 57,
 	    LBLANCO = 58,
-	    LAMARILLO = 59
-
+	    LAMARILLO = 59,
+		LWOODNEGRO = 60,
+		LWOODBLANCA = 61,
+		LWOOD = 62,
+		LTABLANEGRA = 63,
+		LTABLABLANCA = 64,
+		LTABLA = 65,
+		LEAVESROSA = 66,
+		SLABGLASS = 67,
+		AIR_SOLID = 68
 	};
 
     static int IsSolid(int blockID);

@@ -77,8 +77,17 @@ static const BlockInfo availableBlocks[] =
 	{ Block::LROJO, 58, "LROJO" },
 	{ Block::LMARRON,  48, "LMARRON"  },
 	{ Block::LBLANCO,  59, "LBLANCO"  },
-	{ Block::LAMARILLO,  60, "LAMARILLO"  }
+	{ Block::LAMARILLO,  60, "LAMARILLO"  },
 
+	{ Block::LWOODNEGRO,  64, "LWOODNEGRO"  },
+	{ Block::LWOODBLANCA,  66, "LWOODBLANCA"  },
+	{ Block::LWOOD,  65, "LWOOD"  },
+	{ Block::LTABLANEGRA,  69, "LTABLANEGRA"  },
+	{ Block::LTABLABLANCA,  68, "LTABLABLANCA"  },
+	{ Block::LTABLA,  67, "LTABLA"  },
+	{ Block::LEAVESROSA,  70, "LEAVESROSA"  },
+	{ Block::SLABGLASS, 71, "SLABGLASS" },
+	{ Block::AIR_SOLID, 0, "AIR_SOLID" },
 
 };
 
@@ -178,7 +187,14 @@ int Block::IsSlab(int blockID)
 	    case LMARRON:
 	    case LBLANCO:
 	    case LAMARILLO:
-		
+		case LWOODNEGRO:
+		case LWOODBLANCA:
+		case LWOOD:
+		case LTABLANEGRA:
+		case LTABLABLANCA:
+		case LTABLA:
+		case SLABGLASS:
+
             return 1;
     }
 

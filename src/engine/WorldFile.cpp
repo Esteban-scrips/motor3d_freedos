@@ -198,11 +198,11 @@ int LoadWorld(
     	    !IsValidBlockID(blockID))
     	    goto error;
 
-    	if (orientation < 0 || orientation > 5)
+    	if (orientation < 0 || orientation > 7)
     	    goto error;
 
     	if (!Block::IsSlab(blockID) &&
-	        orientation > 2)
+	        orientation > 3)
     	    goto error;
 
     	if (!world.SetBlock(x, y, z, blockID))

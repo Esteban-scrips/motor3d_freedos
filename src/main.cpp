@@ -90,7 +90,17 @@ static const char *textureFiles[] =
 	"lbred.pcx",    //58
 	"lbw.pcx",    //59
 	"lbyel.pcx",    //60
-
+	"woolb.pcx",//61
+	"wool.pcx",//62
+	"woolw.pcx",//63
+	"lwoob.pcx",//64
+	"lwood.pcx",//65
+	"lwoow.pcx",//66
+	"st.pcx",//67
+	"stw.pcx",//68
+	"stb.pcx",//69
+	"hojro.pcx",//70
+	"lglas.pcx",//71
 };
 
 #define TEXTURE_FILE_COUNT \
@@ -1373,6 +1383,18 @@ static void DrawSelectionBox(
                 minZ = (float)z + 0.5f;
                 break;
 
+            case 6:
+                /* Placa vertical centrada en X */
+                minX = (float)x + 0.25f;
+                maxX = (float)x + 0.75f;
+                break;
+
+            case 7:
+                /* Placa vertical centrada en Z */
+                minZ = (float)z + 0.25f;
+                maxZ = (float)z + 0.75f;
+                break;
+
             default:
                 maxY = (float)y + 0.5f;
                 break;
@@ -2389,37 +2411,48 @@ if (kbhit())
 			    break;
 			case 'q':
 			case 'Q':
-			    if (rayHit.hit &&
-    				Block::IsSlab(
-        				world.GetBlock(
-            				rayHit.x,
-				            rayHit.y,
-				            rayHit.z
-				        )
-				    ))
+			    if (rayHit.hit)
 			    {
-			        slabOrientation =
-            			world.GetOrientation(
+			        if (world.GetBlock(
 			                rayHit.x,
 			                rayHit.y,
-			                rayHit.z
-            			);
-
-			        slabOrientation++;
-
-			        if (slabOrientation > 5)
-            			slabOrientation = 0;
-
-			        if (world.SetOrientation(
-            			rayHit.x,
-            			rayHit.y,
-            			rayHit.z,
-            			slabOrientation))
+			                rayHit.z) != Block::EMPTY)
 			        {
-            			worldChanged = 1;
+			            slabOrientation =
+			                world.GetOrientation(
+			                    rayHit.x,
+			                    rayHit.y,
+			                    rayHit.z
+			                );
+			
+			            slabOrientation++;
+			
+			            if (Block::IsSlab(
+			                    world.GetBlock(
+			                        rayHit.x,
+			                        rayHit.y,
+			                        rayHit.z)))
+			            {
+			                if (slabOrientation > 7)
+			                    slabOrientation = 0;
+			            }
+			            else
+			            {
+			                if (slabOrientation > 3)
+			                    slabOrientation = 0;
+			            }
+			
+			            if (world.SetOrientation(
+			                    rayHit.x,
+			                    rayHit.y,
+			                    rayHit.z,
+			                    slabOrientation))
+			            {
+			                worldChanged = 1;
+			            }
 			        }
 			    }
-			    break;		
+			    break;
 			case ' ':
     			if (!creativeMode && canJump)
     			{

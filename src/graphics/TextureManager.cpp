@@ -26,7 +26,7 @@ int TextureManager::LoadPCX(int id, const char *filename)
 
 int TextureManager::BuildPalette()
 {
-    unsigned char colors[MAX_TEXTURES * 256 * 3];
+    static unsigned char colors[MAX_TEXTURES * 256 * 3];
     unsigned char targetPalette[768];
     unsigned char used[256];
     unsigned char *pixels;

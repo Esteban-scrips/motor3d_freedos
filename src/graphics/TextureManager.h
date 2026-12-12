@@ -4,7 +4,7 @@
 
 #include "Texture.h"
 
-#define MAX_TEXTURES 64
+#define MAX_TEXTURES 100
 #define TEXTURE_PALETTE_COLORS 250
 
 #define UI_BLACK_INDEX  250

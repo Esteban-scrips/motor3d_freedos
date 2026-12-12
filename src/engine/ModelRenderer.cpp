@@ -353,11 +353,16 @@ void ModelRenderer::Draw(
     	for (i = 0; i < triangleCount; i++)
     	{
         // GLASS tiene textureID = 1.
-        if (pass == 0 && triangles[i].textureID == 1)
-            continue;
+        // GLASS y LGLAS usan transparencia.
+		if (pass == 0 &&
+		    (triangles[i].textureID == 1 ||
+		     triangles[i].textureID == 71))
+		    continue;
 
-        if (pass == 1 && triangles[i].textureID != 1)
-            continue;
+		if (pass == 1 &&
+		    triangles[i].textureID != 1 &&
+		    triangles[i].textureID != 71)
+		    continue;
 
         int a, b, c;
         int ta, tb, tc;

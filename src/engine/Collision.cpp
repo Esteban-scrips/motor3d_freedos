@@ -73,7 +73,7 @@ int Collision::Check(
                 {
                     orientation =
                         world.GetOrientation(bx, by, bz);
-
+                   
                     switch (orientation)
                     {
                         case 1:
@@ -95,7 +95,15 @@ int Collision::Check(
                         case 5:
                             blockMinZ = (float)bz + 0.5f;
                             break;
+                        case 6:
+                            blockMinX = (float)bx + 0.25f;
+                            blockMaxX = (float)bx + 0.75f;
+                            break;
 
+                        case 7:
+                            blockMinZ = (float)bz + 0.25f;
+                            blockMaxZ = (float)bz + 0.75f;
+                            break;
                         default:
                             blockMaxY = (float)by + 0.5f;
                             break;
@@ -184,6 +192,9 @@ int Collision::TryStep(
                     orientation =
                         world.GetOrientation(bx, by, bz);
 
+                    if (orientation >= 6)
+                        continue;
+
                     switch (orientation)
                     {
                         case 1:
@@ -205,7 +216,15 @@ int Collision::TryStep(
                         case 5:
                             blockMinZ = (float)bz + 0.5f;
                             break;
+                        case 6:
+                            blockMinX = (float)bx + 0.25f;
+                            blockMaxX = (float)bx + 0.75f;
+                            break;
 
+                        case 7:
+                            blockMinZ = (float)bz + 0.25f;
+                            blockMaxZ = (float)bz + 0.75f;
+                            break;
                         default:
                             blockMaxY = (float)by + 0.5f;
                             break;

@@ -202,12 +202,12 @@ int BlockWorld::SetOrientation(
 
     if (Block::IsSlab(blockID))
     {
-        if (orientation < 0 || orientation > 5)
+        if (orientation < 0 || orientation > 7)
             return 0;
     }
     else
     {
-        if (orientation < 0 || orientation > 2)
+        if (orientation < 0 || orientation > 3)
             return 0;
     }
 
@@ -238,6 +238,16 @@ int BlockWorld::BuildMesh(
     const Model *slabModel
 ) const
 {
+	static const int orientationFaceMap[4][6] =
+{
+    /* Caras mundiales: Z- Z+ X- X+ Y+ Y- */
+
+    { 0, 1, 2, 3, 4, 5 }, /* 0: Normal */
+    { 4, 5, 2, 3, 1, 0 }, /* 1: 90 grados en X */
+    { 0, 1, 5, 4, 2, 3 }, /* 2: 90 grados en Z */
+    { 1, 0, 2, 3, 5, 4 }  /* 3: 180 grados en X */
+};
+
     static const int faceVertices[6][4] =
     {
         {0, 3, 2, 1},
@@ -257,7 +267,7 @@ int BlockWorld::BuildMesh(
         { 0,  1,  0},// Y+ superior
         { 0, -1,  0}// Y- inferior
     };
-	static const int blockFaceTexture[60][6] =
+	static const int blockFaceTexture[68][6] =
 	{	
     	// Z-  Z+  X-  X+  Y+  Y-
     	{  0,  0,  0,  0,  0,  0 }, // EMPTY
@@ -267,7 +277,7 @@ int BlockWorld::BuildMesh(
     	{  3,  3,  3,  3,  3,  3 }, // REGRBL
     	{  4,  4,  4,  4,  4,  4 }, // STONEK
     	{  5,  5,  5,  5,  5,  5 }, // STONE
-    	{  6,  6,  6,  6,  6,  6 }, // WOOD
+    	{  6,  6,  6,  6,  62,  62 }, // WOOD
     	{  0,  0,  0,  0,  0,  0 },  // WIREFRAME
 		{ 24, 24, 24, 24, 24, 24 },  // BRICK
 		{ 32, 32, 32, 32, 32, 32 },  // STONEL
@@ -298,8 +308,8 @@ int BlockWorld::BuildMesh(
 		{ 33, 33, 33, 33, 33, 33 },  // TABLANEGRA
 		{ 34, 34, 34, 34, 34, 34 },  // TABLA
 		{ 35, 35, 35, 35, 35, 35 },  // TABLABLANCA
-		{ 36, 36, 36, 36, 36, 36 },  // WOODNEGRO
-		{ 37, 37, 37, 37, 37, 37 },  // WOODBLANCA
+		{ 36, 36, 36, 36, 61, 61 },  // WOODNEGRO
+		{ 37, 37, 37, 37, 63, 63 },  // WOODBLANCA
 		{ 43, 43, 43, 43, 5, 5 }, // SLABSTONE 40
         { 44, 44, 44, 44, 4, 4 }, // SLABSTONEK 41
         {42,42,42,42,24,24}, // SLABBRICK 42
@@ -319,9 +329,18 @@ int BlockWorld::BuildMesh(
 		{ 58, 58, 58, 58, 20, 20 },  // LROJO
 		{ 48, 48, 48, 48, 21, 21 },  // LMARRON
 		{ 59, 59, 59, 59, 22, 22 },  // LBLANCO
-		{ 60, 60, 60, 60, 23, 23 }  // LAMARILLO
+		{ 60, 60, 60, 60, 23, 23 },  // LAMARILLO
+		{ 64, 64, 64, 64, 61, 61 }, // LWOODNEGRO
+		{ 66, 66, 66, 66, 63, 63 },  // LWOODBLANCA
+		{ 65, 65, 65, 65, 62, 62 },  // LWOOD
+		{ 69, 69, 69, 69, 33, 33 },  // LTABLANEGRA
+		{ 68, 68, 68, 68, 35, 35 },  // LTABLABLANCA
+		{ 67, 67, 67, 67, 34, 34 },  // LTABLA
+		{ 70, 70, 70, 70, 70, 70 },  // LEAVESROSA
+		{ 71, 71, 71, 71, 1, 1 }, // SLABGLASS 67
+
 	};
-    static const int blockFaceRotation[60][6] =
+    static const int blockFaceRotation[68][6] =
 	{
     	// Z-  Z+  X-  X+  Y+  Y-
     	{  0,  0,  0,  0,  0,  0 }, // EMPTY 1
@@ -383,8 +402,15 @@ int BlockWorld::BuildMesh(
 		{ 0, 0, 0, 0, 0, 0 },  // LROJO 56
 		{ 0, 0, 0, 0, 0, 0 },  // LMARRON 57
 		{ 0, 0, 0, 0, 0, 0 },  // LBLANCO 58
-		{ 0, 0, 0, 0, 0, 0 }  // LAMARILLO 59
-
+		{ 0, 0, 0, 0, 0, 0 },  // LAMARILLO 59
+    	{  0,  0,  0,  0,  0,  0 }, // LWOODNEGRO 60
+    	{  0,  0,  0,  0,  0,  0 }, // LWOODBLANCA 61
+    	{  0,  0,  0,  0,  0,  0 }, // LWOOD 62
+    	{  0,  0,  0,  0,  0,  0 }, // LTABLANEGRA 63
+    	{  0,  0,  0,  0,  0,  0 }, // LTABLABLANCA 64
+    	{  0,  0,  0,  0,  0,  0 }, // LTABLA 65
+    	{  1,  0,  1,  0,  0,  0 }, // LEAVESROSA 66
+		{ 0, 0, 0, 0, 0, 0 }, // SLABGLASS 67
 	};
 	static const float faceUV[6][4][2] =
 	{
@@ -481,6 +507,14 @@ int BlockWorld::BuildMesh(
     float slabAbsZ;
     int a, b, c, d;
     int nx, ny, nz;
+	int orientation;
+	int sourceFace;
+	int vertexIndex;
+
+	float oldX;
+	float oldY;
+	float oldZ;
+	
 	int neighborID;
     Vector3 vertices[8];
 	
@@ -496,6 +530,9 @@ int BlockWorld::BuildMesh(
             for (x = 0; x < width; x++)
             {
                 blockID = GetBlock(x, y, z);
+				/* AIR_SOLID colisiona, pero no genera geometria. */
+				if (blockID == Block::AIR_SOLID)
+    				continue;
 
                 if (!Block::IsSolid(blockID) &&
     				blockID != Block::WIREFRAME)
@@ -628,7 +665,31 @@ int BlockWorld::BuildMesh(
 				            slabSideTextureID = 60;
 				            break;
 
-				        default:
+				        case Block::LWOODNEGRO:
+				            slabSideTextureID = 64;
+				            break;
+
+				        case Block::LWOODBLANCA:
+				            slabSideTextureID = 66;
+				            break;
+
+				        case Block::LWOOD:
+				            slabSideTextureID = 65;
+				            break;
+
+				        case Block::LTABLANEGRA:
+				            slabSideTextureID = 69;
+				            break;
+
+				        case Block::LTABLABLANCA:
+				            slabSideTextureID = 68;
+				            break;
+
+				        case Block::LTABLA:
+				            slabSideTextureID = 67;
+				            break;
+
+						default:
 				            slabSideTextureID = textureID;
 				            break;
 				    }
@@ -708,6 +769,32 @@ int BlockWorld::BuildMesh(
 				            
 
 				            break;
+				        
+				        case 6:
+				            /* Placa vertical centrada en X */
+
+            				slabFaceTextureID[0] = slabSideTextureID;
+					        slabFaceTextureID[1] = slabSideTextureID;
+            				slabFaceTextureID[4] = slabSideTextureID;
+				            slabFaceTextureID[5] = slabSideTextureID;
+
+				            slabFaceTextureID[2] = 				blockFaceTexture[blockID][4];
+				            slabFaceTextureID[3] = blockFaceTexture[blockID][5];
+
+				            break;
+
+				        case 7:
+				            /* Placa vertical centrada en Z */
+
+				            slabFaceTextureID[2] = slabSideTextureID;
+				            slabFaceTextureID[3] = slabSideTextureID;
+				            slabFaceTextureID[4] = slabSideTextureID;
+				            slabFaceTextureID[5] = slabSideTextureID;
+
+				            slabFaceTextureID[0] = blockFaceTexture[blockID][4];
+				            slabFaceTextureID[1] = blockFaceTexture[blockID][5];
+
+				            break;
 				    }
 
                     /* Transformar y copiar los vértices del modelo */
@@ -743,6 +830,20 @@ int BlockWorld::BuildMesh(
                             case 5:
                                 slabY = slabZ;
                                 slabZ = 1.0f - slabVertices[i].y;
+                                break;
+
+                            case 6:
+                                /* Placa vertical centrada en X */
+
+                                slabX = 0.25f + slabY;
+                                slabY = 1.0f - slabVertices[i].x;
+                                break;
+
+                            case 7:
+                                /* Placa vertical centrada en Z */
+
+                                slabY = 1.0f - slabZ;
+                                slabZ = 0.25f + slabVertices[i].y;
                                 break;
 
                             default:
@@ -956,7 +1057,37 @@ int BlockWorld::BuildMesh(
                 vertices[5] = Vector3((float)(x+1), (float)y,     (float)(z+1));
                 vertices[6] = Vector3((float)(x+1), (float)(y+1), (float)(z+1));
                 vertices[7] = Vector3((float)x,     (float)(y+1), (float)(z+1));
+                orientation = GetOrientation(x, y, z);
 
+                /* Rotar la geometria del bloque completo */
+                for (vertexIndex = 0; vertexIndex < 8; vertexIndex++)
+                {
+                    oldX = vertices[vertexIndex].x - (float)x;
+                    oldY = vertices[vertexIndex].y - (float)y;
+                    oldZ = vertices[vertexIndex].z - (float)z;
+
+                    if (orientation == 1)
+                    {
+                        /* Rotacion de 90 grados en X */
+                        vertices[vertexIndex].x = (float)x + oldX;
+                        vertices[vertexIndex].y = (float)y + oldZ;
+                        vertices[vertexIndex].z = (float)z + 1.0f - oldY;
+                    }
+                    else if (orientation == 2)
+                    {
+                        /* Rotacion de 90 grados en Z */
+                        vertices[vertexIndex].x = (float)x + oldY;
+                        vertices[vertexIndex].y = (float)y + 1.0f - oldX;
+                        vertices[vertexIndex].z = (float)z + oldZ;
+                    }
+                    else if (orientation == 3)
+                    {
+                        /* Inversion de 180 grados en X */
+                        vertices[vertexIndex].x = (float)x + oldX;
+                        vertices[vertexIndex].y = (float)y + 1.0f - oldY;
+                        vertices[vertexIndex].z = (float)z + 1.0f - oldZ;
+                    }
+                }
 				// Bloque WIREFRAME: solamente aristas.
 				if (blockID == Block::WIREFRAME)
 				{
@@ -1003,6 +1134,10 @@ int BlockWorld::BuildMesh(
 
 			for (face = 0; face < 6; face++)
                 {
+
+ 					sourceFace = orientationFaceMap[orientation][face];
+
+
                     nx = x + neighborOffset[face][0];
                     ny = y + neighborOffset[face][1];
                     nz = z + neighborOffset[face][2];
@@ -1011,8 +1146,14 @@ int BlockWorld::BuildMesh(
 
 					if (neighborID >= Block::GRASS &&
 					    neighborID <= Block::WOOD &&
-    					(neighborID != Block::GLASS ||
-     					blockID == Block::GLASS))
+					    (neighborID != Block::GLASS ||
+					     blockID == Block::GLASS ||
+					     blockID == Block::SLABGLASS))
+					    continue;
+
+					if (neighborID == Block::SLABGLASS &&
+					    (blockID == Block::GLASS ||
+					     blockID == Block::SLABGLASS))
 					    continue;
 
                     vertexBase = model.GetVertexCount();
@@ -1021,26 +1162,26 @@ int BlockWorld::BuildMesh(
                     for (i = 0; i < 4; i++)
                     {
                         if (!model.AddVertex(
-                            vertices[faceVertices[face][i]]))
+                            vertices[faceVertices[sourceFace][i]]))
                             return 0;
 
-                        rotation = blockFaceRotation[blockID][face];
+                        rotation = blockFaceRotation[blockID][sourceFace];
 
-						uvIndex = i;
+                        uvIndex = i;
 
-						if (rotation == 1)
-						    uvIndex = (i + 3) % 4;
-						else if (rotation == 2)
-						    uvIndex = (i + 2) % 4;
-						else if (rotation == 3)
-						    uvIndex = (i + 1) % 4;
+                        if (rotation == 1)
+                            uvIndex = (i + 3) % 4;
+                        else if (rotation == 2)
+                            uvIndex = (i + 2) % 4;
+                        else if (rotation == 3)
+                            uvIndex = (i + 1) % 4;
 
-						u = faceUV[face][uvIndex][0];
-						v = faceUV[face][uvIndex][1];
+                        u = faceUV[sourceFace][uvIndex][0];
+                        v = faceUV[sourceFace][uvIndex][1];
 
-						if (!model.AddTexCoord(u, v))
-						    return 0;
-                   		 }
+                        if (!model.AddTexCoord(u, v))
+                            return 0;
+                    }
 
                     a = vertexBase;
                     b = vertexBase + 1;
@@ -1050,13 +1191,13 @@ int BlockWorld::BuildMesh(
                     if (!model.AddTriangle(
                         a, b, c,
                         texBase, texBase + 1, texBase + 2,
-                        blockFaceTexture[blockID][face], 14))
+                        blockFaceTexture[blockID][sourceFace], 14))
                         return 0;
 
                     if (!model.AddTriangle(
                         a, c, d,
                         texBase, texBase + 2, texBase + 3,
-                        blockFaceTexture[blockID][face], 14))
+                        blockFaceTexture[blockID][sourceFace], 14))
                         return 0;
                 }
             }
